@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local SEO Audit Kit</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Open Source &middot; MIT License</p>
+        <h1 class="brand-title">Local SEO Audit Kit</h1>
+        <p class="brand-subtitle">
+          A simple, honest SEO audit for small local businesses &mdash; plumbers, salons, clinics, and cafes.
+          No login, no paid APIs, no scraping.
+        </p>
+      </div>
+      <div class="header-meta" aria-label="Tool summary">
+        <span class="meta-pill">1-page polite check</span>
+        <span class="meta-pill">Manual GBP checklist</span>
+        <span class="meta-pill">Printable HTML report</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <!-- Step 1: Business details -->
+    <section class="card no-print" aria-labelledby="form-heading">
+      <div class="section-head">
+        <span class="step-num">1</span>
+        <div>
+          <h2 id="form-heading">Business Details</h2>
+          <p class="section-desc">Enter your basic details. We will make one polite request to your URL and check essential on-page SEO tags.</p>
+        </div>
+      </div>
+
+      <form id="audit-form" action="/api/audit" method="POST" novalidate aria-labelledby="form-heading">
+        <div class="form-grid">
+          <div class="field">
+            <label for="business-name">Business name <span class="req" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="business-name"
+              name="business_name"
+              required
+              maxlength="120"
+              autocomplete="organization"
+              enterkeyhint="next"
+              data-error="business-name-error"
+              placeholder="e.g., Sharma Plumbing Services"
+            >
+            <p id="business-name-error" class="error-msg">Error: Please enter your business name.</p>
+          </div>
+
+          <div class="field">
+            <label for="city">City <span class="req" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="city"
+              name="city"
+              required
+              maxlength="80"
+              autocomplete="address-level2"
+              enterkeyhint="next"
+              data-error="city-error"
+              placeholder="e.g., Pune"
+            >
+            <p id="city-error" class="error-msg">Error: Please enter your city.</p>
+          </div>
+
+          <div class="field">
+            <label for="website-url">Website URL <span class="req" aria-hidden="true">*</span></label>
+            <span id="website-url-hint" class="hint">Public page address (for example, https://example.com)</span>
+            <input
+              type="text"
+              id="website-url"
+              name="url"
+              required
+              maxlength="300"
+              inputmode="url"
+              autocomplete="url"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              aria-describedby="website-url-hint"
+              data-error="website-url-error"
+              placeholder="https://yourbusiness.com"
+            >
+            <p id="website-url-error" class="error-msg">Error: Enter a valid public website URL.</p>
+          </div>
+
+          <div class="field">
+            <label for="category">Business category <span class="req" aria-hidden="true">*</span></label>
+            <select id="category" name="category" required data-error="category-error">
+              <option value="">Select a category</option>
+              <option value="Plumber / Home Services">Plumber / Home Services</option>
+              <option value="Salon / Spa">Salon / Spa</option>
+              <option value="Clinic / Healthcare">Clinic / Healthcare</option>
+              <option value="Cafe / Restaurant">Cafe / Restaurant</option>
+              <option value="Dental Clinic">Dental Clinic</option>
+              <option value="Gym / Fitness">Gym / Fitness</option>
+              <option value="Auto Repair">Auto Repair</option>
+              <option value="Local Retail Store">Local Retail Store</option>
+              <option value="Other Local Business">Other Local Business</option>
+            </select>
+            <p id="category-error" class="error-msg">Error: Please choose a business category.</p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="run-audit-btn" class="btn btn-primary">Run Website Audit</button>
+          <span id="audit-status" class="status-text" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 2: Website SEO check results -->
+    <section class="card" id="website-section" aria-labelledby="website-heading" hidden>
+      <div class="section-head">
+        <span class="step-num">2</span>
+        <div>
+          <h2 id="website-heading">Website SEO Checks</h2>
+          <p class="section-desc" id="website-meta-line">Single-page check results.</p>
+        </div>
+      </div>
+
+      <div id="website-notices" class="notice-stack" hidden></div>
+      <ul id="website-checks-list" class="check-list"></ul>
+    </section>
+
+    <!-- Step 3: Manual Google Business Profile checklist -->
+    <section class="card" id="gbp-section" aria-labelledby="gbp-heading">
+      <div class="section-head">
+        <span class="step-num">3</span>
+        <div class="section-head-grow">
+          <h2 id="gbp-heading">Google Business Profile Checklist (Manual)</h2>
+          <p class="section-desc">
+            We do not scrape Google Maps or require login. Open your Google Business Profile and tick only what is genuinely complete.
+            Your report updates live.
+          </p>
+        </div>
+        <div class="progress-badge" id="gbp-progress-label" aria-live="polite">0 / 10 checked</div>
+      </div>
+
+      <fieldset class="checklist-fieldset">
+        <legend class="visually-hidden">Google Business Profile manual checks</legend>
+        <div id="gbp-checklist" class="gbp-groups"></div>
+      </fieldset>
+    </section>
+
+    <!-- Step 4 & 5: Clean report + download / print -->
+    <section class="card report-card" id="report-section" aria-labelledby="report-heading">
+      <div class="section-head">
+        <span class="step-num">4</span>
+        <div class="section-head-grow">
+          <h2 id="report-heading">Audit Report</h2>
+          <p class="section-desc" id="report-subtitle">Run a website check above and/or tick your Google Business Profile items to build your report.</p>
+        </div>
+        <div class="report-actions no-print">
+          <button type="button" id="download-report-btn" class="btn btn-primary">Download HTML</button>
+          <button type="button" id="print-report-btn" class="btn btn-secondary">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div id="report-business-bar" class="report-meta-grid" hidden></div>
+
+      <div class="score-grid">
+        <div class="score-tile score-tile-main">
+          <span class="score-label">Overall Score</span>
+          <strong class="score-value" id="overall-score">&mdash;</strong>
+          <span class="score-note" id="overall-score-note">Run audit to calculate</span>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">Website SEO</span>
+          <strong class="score-value" id="website-score">&mdash;</strong>
+          <span class="score-note" id="website-score-note">Not checked yet</span>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">GBP Checklist</span>
+          <strong class="score-value" id="gbp-score">0</strong>
+          <span class="score-note" id="gbp-score-note">0 of 10 checked</span>
+        </div>
+      </div>
+
+      <div class="summary-strip" id="summary-strip" aria-label="Check counts">
+        <span class="pill pill-pass"><strong id="count-pass">0</strong> Good</span>
+        <span class="pill pill-warn"><strong id="count-warn">0</strong> Review</span>
+        <span class="pill pill-fail"><strong id="count-fail">0</strong> To Fix</span>
+        <span class="pill pill-unknown"><strong id="count-unknown">0</strong> Check nahi ho paya</span>
+      </div>
+
+      <div class="report-columns">
+        <div class="report-panel">
+          <h3>What to Fix <span class="muted-count" id="fix-count"></span></h3>
+          <p class="panel-desc">Sorted by priority: High &rarr; Medium &rarr; Low.</p>
+          <ul id="fix-list" class="report-list"></ul>
+        </div>
+
+        <div class="report-panel">
+          <h3>What Looks Good <span class="muted-count" id="good-count"></span></h3>
+          <p class="panel-desc">Checks passed and GBP items marked complete.</p>
+          <ul id="good-list" class="report-list"></ul>
+        </div>
+      </div>
+
+      <div class="report-panel unknown-panel" id="unknown-panel" hidden>
+        <h3>Could Not Verify (Check nahi ho paya)</h3>
+        <p class="panel-desc">No score was guessed for these items.</p>
+        <ul id="unknown-list" class="report-list"></ul>
+      </div>
+
+      <p class="disclaimer">
+        <strong>Honest scope:</strong> This v0.1.0 report checks only one public HTML page (no site crawl, no image/font downloads,
+        no Google scraping) plus your manual GBP checklist. It does not measure live Google rankings, backlinks, Core Web Vitals field data,
+        or private GBP Insights.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p>Local SEO Audit Kit v0.1.0 &middot; Maintained by Himanshu Patel (<code>@himanshuchaudhary9998</code>)</p>
+      <p>MIT Licensed &middot; Runs locally on your machine</p>
+    </div>
+  </footer>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
